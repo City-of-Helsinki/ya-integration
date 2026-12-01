@@ -505,7 +505,7 @@ public class TestRoutesRouteBuilder extends RouteBuilder {
         // Only .json files are copied (KIPA also has YATE_tasmaytysraportti pdf files).
         // The files in KIPA are not moved or deleted.
         from("timer://testTasmaytysraportitToVerkkolevy?repeatCount=1&delay=5000")
-            .autoStartup("{{TASMAYTYSRAPORTIT_VERKKOLEVY_TESTROUTE_AUTOSTARTUP:false}}")
+            .autoStartup("{{TASMAYTYSRAPORTIT_VERKKOLEVY_TESTROUTE_AUTOSTARTUP}}")
             .log("Starting test route to copy täsmäytysraportit from kipa to verkkolevy")
             .setHeader("hostname").simple("{{KIPA_SFTP_HOST}}")
             .setHeader("username").simple("{{KIPA_SFTP_USER_P24}}")
