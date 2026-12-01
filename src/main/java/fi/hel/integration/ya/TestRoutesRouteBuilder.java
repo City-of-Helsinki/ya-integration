@@ -501,6 +501,45 @@ public class TestRoutesRouteBuilder extends RouteBuilder {
 
         ;
 
+        // Copies the täsmäytysraportti (YATE) json files from KIPA P24 to verkkolevy dir tasmaytysraportit.
+        // Only .json files are copied (KIPA also has YATE_tasmaytysraportti pdf files).
+        // The files in KIPA are not moved or deleted.
+        from("timer://testTasmaytysraportitToVerkkolevy?repeatCount=1&delay=5000")
+            .autoStartup("{{TASMAYTYSRAPORTIT_VERKKOLEVY_TESTROUTE_AUTOSTARTUP:false}}")
+            .log("Starting test route to copy täsmäytysraportit from kipa to verkkolevy")
+            .setHeader("hostname").simple("{{KIPA_SFTP_HOST}}")
+            .setHeader("username").simple("{{KIPA_SFTP_USER_P24}}")
+            .setHeader("password").simple("{{KIPA_SFTP_PASSWORD_P24}}")
+            .setHeader("directoryPath").simple("{{KIPA_DIRECTORY_PATH_P24}}")
+            .setHeader("filePrefix", constant("YATE_tasmaytysraportti_"))
+            .bean(sftpProcessor, "getAllSFTPFileNames(*)")
+            .process(ex -> {
+                List<String> fileNames = ex.getIn().getBody(List.class);
+                List<String> jsonFiles = new ArrayList<>();
+                for (String fileName : fileNames) {
+                    if (fileName.toLowerCase().endsWith(".json")) {
+                        jsonFiles.add(fileName);
+                    }
+                }
+                ex.getIn().setBody(jsonFiles);
+            })
+            .log("Täsmäytysraportit to be copied (${body.size()}) :: ${body}")
+            .split(body())
+                .setHeader(Exchange.FILE_NAME, body())
+                .bean(sftpProcessor, "fetchFile")
+                .to("sftp:{{VERKKOLEVY_SFTP_HOST}}:22/tasmaytysraportit?username={{VERKKOLEVY_SFTP_USER}}"
+                    + "&password={{VERKKOLEVY_SFTP_PASSWORD}}"
+                    + "&throwExceptionOnConnectFailed=true"
+                    + "&strictHostKeyChecking=no"
+                    + "&serverHostKeys=ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ed25519"
+                    + "&keyExchangeProtocols=ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512,diffie-hellman-group-exchange-sha256"
+                    + "&maximumReconnectAttempts=5"
+                    + "&reconnectDelay=5000")
+                .log("Copied to verkkolevy :: ${header.CamelFileName}")
+            .end()
+            .log("Täsmäytysraportit copied to verkkolevy")
+        ;
+
 
         from("direct:fetchFileNamesFromSftp")
             .log("Fetching file names from Kipa")
