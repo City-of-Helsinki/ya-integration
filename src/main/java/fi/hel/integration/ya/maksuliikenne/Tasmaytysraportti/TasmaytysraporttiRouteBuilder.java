@@ -67,9 +67,7 @@ public class TasmaytysraporttiRouteBuilder extends RouteBuilder {
                     })
                     //.to("file:outbox/täsmäytysraportit?fileName=${header.CamelFileName}")
                     .log("Combined CSV: ${header.CamelFileName}")
-                    // TEMPORARY: the csv is only logged for testing, restore sending to verkkolevy after testing
-                    //.to("direct:tasmaytysraportti-out-verkkolevy")
-                    .log("Täsmäytysraportti csv ::\n${body}")
+                    .to("direct:tasmaytysraportti-out-verkkolevy")
                 .otherwise()
                     .log("No data to process - no JSON files found or no records with allowed claim types")
             .endChoice();
