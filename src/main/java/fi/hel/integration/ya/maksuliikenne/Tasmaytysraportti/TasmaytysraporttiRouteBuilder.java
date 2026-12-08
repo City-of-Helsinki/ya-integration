@@ -51,7 +51,7 @@ public class TasmaytysraporttiRouteBuilder extends RouteBuilder {
             .setHeader("hostname").simple("{{VERKKOLEVY_SFTP_HOST}}")
             .setHeader("username").simple("{{VERKKOLEVY_SFTP_USER}}")
             .setHeader("password").simple("{{VERKKOLEVY_SFTP_PASSWORD}}")
-            .setHeader("directoryPath", constant("/tasmaytysraportit"))
+            .setHeader("directoryPath").simple("{{VERKKOLEVY_TASMAYTYSRAPORTTI_DIRECTORY_PATH}}")
             .setHeader("filePrefix", constant("YATE_tasmaytysraportti_p24-02012566_"))
             .setHeader("reportStartDate", constant("20261101"))
             .setHeader("reportEndDate", constant("20261130"))
@@ -87,7 +87,7 @@ public class TasmaytysraporttiRouteBuilder extends RouteBuilder {
         ;
 
         // Scheduled transfer of täsmäytysraportti (YATE) json files from KIPA P24 to verkkolevy.
-        // All YATE json files found in KIPA are copied to verkkolevy dir tasmaytysraportit,
+        // All YATE json files found in KIPA are copied to verkkolevy dir VERKKOLEVY_TASMAYTYSRAPORTTI_DIRECTORY_PATH,
         // after which the successfully copied files are moved to out/processed in KIPA.
         from("{{TASMAYTYSRAPORTTI_VERKKOLEVY_QUARTZ_TIMER}}")
             .routeId("tasmaytysraportti-verkkolevy")
@@ -136,7 +136,7 @@ public class TasmaytysraporttiRouteBuilder extends RouteBuilder {
                         // The sftp endpoint is called directly inside doTry (not via a direct route with
                         // its own onException), so that a failed copy is always caught here
                         .doTry()
-                            .to("sftp:{{VERKKOLEVY_SFTP_HOST}}:22/tasmaytysraportit?username={{VERKKOLEVY_SFTP_USER}}"
+                            .to("sftp:{{VERKKOLEVY_SFTP_HOST}}:22/{{VERKKOLEVY_TASMAYTYSRAPORTTI_DIRECTORY_PATH}}?username={{VERKKOLEVY_SFTP_USER}}"
                                 + "&password={{VERKKOLEVY_SFTP_PASSWORD}}"
                                 + "&throwExceptionOnConnectFailed=true"
                                 + "&strictHostKeyChecking=no"
