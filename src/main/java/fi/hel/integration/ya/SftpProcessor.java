@@ -205,7 +205,71 @@ public class SftpProcessor {
             }
     
             ex.getIn().setBody(allItems);
-    
+
+        } catch (JSchException | SftpException | IOException e) {
+            throw new RuntimeCamelException("SFTP operation failed: " + e.getMessage(), e);
+        } finally {
+            // Cleanup and close SFTP connection
+            if (channelSftp != null) {
+                channelSftp.disconnect();
+            }
+            if (session != null) {
+                session.disconnect();
+            }
+            System.out.println("SFTP connection closed");
+        }
+    }
+
+    /**
+     * Fetches the given files using a single SFTP connection. The body is a list of file names, and it is
+     * replaced with a list of maps containing "fileName" and "content" (the file content as is, UTF-8).
+     */
+    public void fetchAllFilesFromSftpWithFileNames(Exchange ex) {
+        Session session = null;
+        ChannelSftp channelSftp = null;
+        List<Map<String, Object>> files = new ArrayList<>();
+
+        String directoryPath = ex.getIn().getHeader("directoryPath", String.class);
+        String hostname = ex.getIn().getHeader("hostname", String.class);
+        String username = ex.getIn().getHeader("username", String.class);
+        String password = ex.getIn().getHeader("password", String.class);
+        List<String> fileNames = ex.getIn().getBody(List.class);
+
+        try {
+            JSch jsch = new JSch();
+            session = jsch.getSession(username, hostname, 22);
+            session.setPassword(password);
+
+            Properties config = new Properties();
+            config.put("StrictHostKeyChecking", "no");
+            config.put("kex", "ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512,diffie-hellman-group-exchange-sha256");
+            config.put("server_host_key", "ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ed25519");
+            session.setConfig(config);
+
+            System.out.println("Connecting to SFTP server...");
+            session.connect();
+            System.out.println("SFTP session connected successfully.");
+
+            channelSftp = (ChannelSftp) session.openChannel("sftp");
+            channelSftp.connect();
+
+            System.out.println("Connected to SFTP server");
+
+            for (String fileName : fileNames) {
+                System.out.println("Fetching file :: " + fileName);
+                String remoteFilePath = directoryPath + "/" + fileName;
+                try (InputStream inputStream = channelSftp.get(remoteFilePath)) {
+                    String content = new String(inputStream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                    Map<String, Object> file = new java.util.HashMap<>();
+                    file.put("fileName", fileName);
+                    file.put("content", content);
+                    files.add(file);
+                }
+                System.out.println("File fetched successfully");
+            }
+
+            ex.getIn().setBody(files);
+
         } catch (JSchException | SftpException | IOException e) {
             throw new RuntimeCamelException("SFTP operation failed: " + e.getMessage(), e);
         } finally {
