@@ -482,8 +482,8 @@ public class TestRoutesRouteBuilder extends RouteBuilder {
             .setHeader("username").simple("{{KIPA_SFTP_USER_P24}}")
             .setHeader("password").simple("{{KIPA_SFTP_PASSWORD_P24}}")
             .setHeader("directoryPath").simple("{{KIPA_DIRECTORY_PATH_P24}}")
-            .to("direct:fetchFileNamesFromSftp")
-            //.to("direct:fetchFilesFromSftp")
+            //.to("direct:fetchFileNamesFromSftp")
+            .to("direct:fetchFilesFromSftp")
             //.to("direct:fetchDirectoriesFromSftp")
             //.bean(this, "testSFTPConnection")
         ;
@@ -548,7 +548,7 @@ public class TestRoutesRouteBuilder extends RouteBuilder {
         ;
 
         from("direct:fetchFilesFromSftp")
-            .setHeader("filePrefix", constant("YATE_tasmaytysraportti_p24-02012566_20250701.json"))
+            .setHeader("filePrefix", constant("YA_p24_399_20261123073841_0_HKK.json"))
             .log("Fetch files from sftp with prefix :: ${header.filePrefix}")
             .log("Fetching file names from Kipa")
             .bean(sftpProcessor, "getAllSFTPFileNames(*)")
