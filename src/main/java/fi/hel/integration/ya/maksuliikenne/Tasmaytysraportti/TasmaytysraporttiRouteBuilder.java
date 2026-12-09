@@ -73,9 +73,9 @@ public class TasmaytysraporttiRouteBuilder extends RouteBuilder {
             .endChoice();
 
         from("direct:tasmaytysraportti-out-verkkolevy")
-            .log("send csv via sftp to logs")
+            .log("send csv via sftp to verkkolevy")
             //.to("file:outbox/logs")
-            .to("sftp:{{VERKKOLEVY_SFTP_HOST}}:22/logs?username={{VERKKOLEVY_SFTP_USER}}"
+            .to("sftp:{{VERKKOLEVY_SFTP_HOST}}:22/{{VERKKOLEVY_TASMAYTYSRAPORTTI_DIRECTORY_PATH}}?username={{VERKKOLEVY_SFTP_USER}}"
                 + "&password={{VERKKOLEVY_SFTP_PASSWORD}}"
                 + "&throwExceptionOnConnectFailed=true"
                 + "&strictHostKeyChecking=no"
